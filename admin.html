@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Malik Panel</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:560px;margin:auto;padding:12px}.c{border:1px solid #8886;border-radius:12px;padding:12px;margin:10px 0}button,input{font-size:16px;padding:11px;border-radius:9px;border:1px solid #8886;width:100%;margin-top:6px}button{background:#1a56db;color:#fff;border:0;font-weight:600}.r{background:#c0392b}.g{background:#0a7d3c}.row{display:flex;gap:8px}.m{opacity:.7;font-size:13px}</style></head><body>
+<div id="lg"><h2>Malik PIN</h2><input id="k" type="password" placeholder="ADMIN PIN"><button onclick="go()">Login</button><div id="e" class="m"></div></div>
+<div id="ap" hidden><h2>Orders</h2><div class="m">Apne UPI app me paisa dekho, phir button dabao.</div><input id="s" type="search" inputmode="numeric" placeholder="🔍 Order ID likho" oninput="load()"><div id="l"></div></div>
+<script>
+let K=sessionStorage.getItem('k')||'',seen=null;
+async function q(a,id){const r=await fetch('/.netlify/functions/api?a='+a+(id?'&id='+id:''),{method:id?'POST':'GET',headers:{'x-key':K,'content-type':'application/json'},body:id?'{}':undefined});if(!r.ok)throw 0;return r.json()}
+async function go(){K=document.getElementById('k').value||K;try{await q('list');sessionStorage.setItem('k',K);lg.hidden=true;ap.hidden=false;load();setInterval(load,5000)}catch(e){document.getElementById('e').textContent='Galat PIN ya server set nahi hai'}}
+async function load(){try{const F=document.getElementById('s').value.trim(),L=await q('list'),p=L.filter(o=>o.status=='pending').map(o=>o.id);if(seen&&p.some(i=>!seen.includes(i)))navigator.vibrate&&navigator.vibrate([300,150,300]);seen=p;
+l.innerHTML=L.filter(o=>!F||o.id.includes(F)).map(o=>`<div class="c"><b>#${o.id}</b> \u20b9${o.total} <span class="m">${o.col} | ${o.size} | ${new Date(o.t).toLocaleTimeString('en-IN')}</span><br><span class="m">${o.files.map(f=>f.name+' ('+f.pages+'pg\u00d7'+f.copies+(f.aadhaar?' Aadhaar':'')+')').join('<br>')}</span><br><b>${{pending:'\u23f3 Jaanch baaki',paid:'\u2705 Print queue me',printed:'\ud83d\udda8\ufe0f Print ho gaya',rejected:'\u274c Reject'}[o.status]||o.status}</b>${o.status=='pending'?`<div class="row"><button class="g" onclick="act('confirm','${o.id}')">\u2705 Paisa aaya \u20b9${o.total}</button><button class="r" onclick="act('reject','${o.id}')">\u274c Nahi aaya</button></div>`:''}</div>`).join('')||'<div class="m">Koi order nahi</div>'}catch(e){}}
+async function act(a,id){await q(a,id);load()}
+if(K)go();
+</script></body></html>
